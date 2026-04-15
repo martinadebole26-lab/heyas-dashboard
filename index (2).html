@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heyas Zapatos — Dashboard Instagram</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --purple: #7F77DD;
+    --purple-dark: #3C3489;
+    --purple-light: #EEEDFE;
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --amber: #EF9F27;
+    --amber-light: #FAEEDA;
+    --blue: #378ADD;
+    --blue-light: #E6F1FB;
+    --gray-50: #F8F8F6;
+    --gray-100: #F1EFE8;
+    --gray-200: #D3D1C7;
+    --gray-400: #888780;
+    --gray-700: #444441;
+    --gray-900: #1C1C1A;
+    --bg: #F5F4F0;
+    --card: #FFFFFF;
+    --border: rgba(68,68,65,0.12);
+    --text: #1C1C1A;
+    --text-muted: #888780;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--gray-900);
+    color: white;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .header-logo {
+    width: 36px; height: 36px;
+    background: white;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 13px; color: var(--gray-900);
+    letter-spacing: -0.5px;
+  }
+  .header-title { font-size: 16px; font-weight: 500; }
+  .header-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 1px; }
+  .header-badge {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.8);
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 20px;
+  }
+
+  /* MAIN */
+  .main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* DATE FILTER */
+  .date-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .date-bar label { font-size: 12px; color: var(--text-muted); }
+  .date-bar input[type="date"] {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--gray-50);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .date-sep { color: var(--gray-200); font-size: 14px; }
+  .apply-btn {
+    background: var(--gray-900); color: white;
+    border: none; border-radius: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 500;
+    padding: 6px 16px; cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .apply-btn:hover { opacity: 0.8; }
+  .quick-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .quick-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px; padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quick-btn.active, .quick-btn:hover { background: var(--gray-900); color: white; border-color: var(--gray-900); }
+  .divider { width: 1px; height: 24px; background: var(--border); }
+
+  /* SECTION TITLE */
+  .section-label {
+    font-size: 10px; font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+
+  /* METRIC CARDS */
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .metric-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .metric-card.accent-purple { background: var(--purple-light); border-color: rgba(127,119,221,0.2); }
+  .metric-card.accent-green { background: var(--green-light); border-color: rgba(29,158,117,0.2); }
+  .metric-card.accent-amber { background: var(--amber-light); border-color: rgba(239,159,39,0.2); }
+  .metric-card.accent-blue { background: var(--blue-light); border-color: rgba(55,138,221,0.2); }
+  .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .accent-purple .metric-label { color: #534AB7; }
+  .accent-green .metric-label { color: #085041; }
+  .accent-amber .metric-label { color: #633806; }
+  .accent-blue .metric-label { color: #0C447C; }
+  .metric-value { font-size: 24px; font-weight: 500; color: var(--text); font-family: 'DM Mono', monospace; }
+  .accent-purple .metric-value { color: var(--purple-dark); }
+  .accent-green .metric-value { color: #085041; }
+  .accent-amber .metric-value { color: #633806; }
+  .accent-blue .metric-value { color: #0C447C; }
+  .metric-sub { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* CONCLUSION */
+  .conclusion {
+    background: var(--gray-50);
+    border-left: 3px solid var(--purple);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 10px 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .conclusion strong { color: var(--text); font-weight: 500; }
+  .conclusion.green { border-left-color: var(--green); }
+  .conclusion.amber { border-left-color: var(--amber); }
+
+  /* UGC NOTE */
+  .ugc-note {
+    background: var(--blue-light);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 8px 12px; margin-bottom: 14px;
+    font-size: 12px; color: #0C447C;
+  }
+
+  /* FILTER BTNS */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .filter-label { font-size: 12px; color: var(--text-muted); }
+  .filter-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn.active { background: var(--gray-900); color: white; border-color: var(--gray-900); }
+  .filter-btn:hover:not(.active) { border-color: var(--gray-400); color: var(--text); }
+
+  /* TAG */
+  .tag {
+    display: inline-block; font-size: 10px; font-weight: 500;
+    padding: 2px 8px; border-radius: 6px; white-space: nowrap;
+  }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
+  .legend-item { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  /* POST LIST */
+  .post-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--gray-100); }
+  .post-row:last-child { border-bottom: none; }
+  .post-caption { flex: 1; font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .post-stat { font-size: 12px; color: var(--text-muted); min-width: 52px; text-align: right; font-family: 'DM Mono', monospace; }
+  .post-date { font-size: 11px; color: var(--text-muted); min-width: 50px; text-align: right; }
+
+  /* APERTURA TABLE */
+  .aper-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  .aper-table th { text-align: left; color: var(--text-muted); font-weight: 400; padding: 6px 8px; border-bottom: 1px solid var(--gray-100); font-size: 11px; }
+  .aper-table td { padding: 9px 8px; border-bottom: 1px solid var(--gray-100); color: var(--text); font-family: 'DM Mono', monospace; }
+  .aper-table td:first-child { font-family: 'DM Sans', sans-serif; }
+  .aper-table tr:last-child td { border-bottom: none; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 24px; font-size: 11px; color: var(--text-muted); }
+
+  /* BAR MINI */
+  .bar-mini { height: 5px; border-radius: 3px; display: inline-block; }
+
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+    .header { padding: 16px 20px; }
+    .main { padding: 20px 16px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">HY</div>
+    <div>
+      <div class="header-title">Heyas Zapatos</div>
+      <div class="header-sub">Dashboard de Instagram · datos reales</div>
+    </div>
+  </div>
+  <div id="headerRange" class="header-badge">Cargando...</div>
+</header>
+
+<main class="main">
+
+  <!-- FILTRO FECHAS -->
+  <div class="date-bar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <label>Desde</label>
+      <input type="date" id="dateFrom"/>
+      <span class="date-sep">→</span>
+      <label>Hasta</label>
+      <input type="date" id="dateTo"/>
+      <button class="apply-btn" onclick="updateDashboard()">Aplicar</button>
+    </div>
+    <div class="divider"></div>
+    <div class="quick-btns">
+      <button class="quick-btn" onclick="setQuick(7,this)">7 días</button>
+      <button class="quick-btn" onclick="setQuick(14,this)">14 días</button>
+      <button class="quick-btn active" onclick="setQuick(30,this)">30 días</button>
+      <button class="quick-btn" onclick="setQuick(999,this)">Todo</button>
+    </div>
+  </div>
+
+  <!-- MÉTRICAS -->
+  <div class="section-label">Resumen del período</div>
+  <div class="metrics-grid">
+    <div class="metric-card"><div class="metric-label">Seguidores</div><div class="metric-value">440.2k</div><div class="metric-sub">@heyaszapatos</div></div>
+    <div class="metric-card"><div class="metric-label">Likes período</div><div class="metric-value" id="m-likes">—</div><div class="metric-sub" id="m-likes-sub"></div></div>
+    <div class="metric-card"><div class="metric-label">Comentarios</div><div class="metric-value" id="m-comments">—</div><div class="metric-sub" id="m-comments-sub"></div></div>
+    <div class="metric-card accent-amber"><div class="metric-label">Guardados</div><div class="metric-value" id="m-saves">—</div><div class="metric-sub" id="m-saves-sub"></div></div>
+    <div class="metric-card accent-green"><div class="metric-label">Compartidos</div><div class="metric-value" id="m-shares">—</div><div class="metric-sub" id="m-shares-sub"></div></div>
+    <div class="metric-card accent-blue"><div class="metric-label">Views reels</div><div class="metric-value" id="m-views">—</div><div class="metric-sub">solo reels propios</div></div>
+    <div class="metric-card accent-purple"><div class="metric-label">Engagement rate</div><div class="metric-value" id="m-eng">—</div><div class="metric-sub">prom. por post · propio</div></div>
+  </div>
+
+  <!-- TIPO CONTENIDO -->
+  <div class="card">
+    <div class="section-label">Engagement por tipo de contenido</div>
+    <div class="ugc-note">El UGC se muestra separado para no distorsionar los promedios del contenido propio.</div>
+    <div class="filter-row">
+      <span class="filter-label">Métrica:</span>
+      <button class="filter-btn active" onclick="switchTipoMetric('likes',this)">Likes</button>
+      <button class="filter-btn" onclick="switchTipoMetric('saves',this)">Guardados</button>
+      <button class="filter-btn" onclick="switchTipoMetric('shares',this)">Compartidos</button>
+      <button class="filter-btn" onclick="switchTipoMetric('views',this)">Views</button>
+      <button class="filter-btn" onclick="switchTipoMetric('total',this)">Eng. total</button>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#7F77DD;"></span>Reel</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#1D9E75;"></span>Carrusel Campaña</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#EF9F27;"></span>Carrusel Lifestyle</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#378ADD;"></span>UGC</span>
+    </div>
+    <div class="chart-wrap" style="height:220px;"><canvas id="tipoChart"></canvas></div>
+    <div id="tipoConclusion" class="conclusion"></div>
+  </div>
+
+  <!-- VIEWS POR APERTURA -->
+  <div class="card">
+    <div class="section-label">Views promedio por tipo de apertura — reels propios</div>
+    <div class="ugc-note">Solo reels propios. UGC excluido.</div>
+    <div class="chart-wrap" style="height:200px;"><canvas id="viewsAperturaChart"></canvas></div>
+    <div id="viewsAperturaConclusion" class="conclusion"></div>
+  </div>
+
+  <!-- DÍAS -->
+  <div class="two-col">
+    <div class="card">
+      <div class="section-label">Likes promedio por día</div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="diasChart"></canvas></div>
+      <div id="diasConclusion" class="conclusion"></div>
+    </div>
+    <div class="card">
+      <div class="section-label">Frecuencia de publicación</div>
+      <div class="chart-wrap" style="height:180px;"><canvas id="postsChart"></canvas></div>
+      <div id="postsConclusion" class="conclusion"></div>
+    </div>
+  </div>
+
+  <!-- EVOLUCIÓN -->
+  <div class="card">
+    <div class="section-label">Evolución de likes, comentarios y guardados</div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#7F77DD;"></span>Likes</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#1D9E75;"></span>Comentarios</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#EF9F27;"></span>Guardados</span>
+    </div>
+    <div class="chart-wrap" style="height:200px;"><canvas id="lineChart"></canvas></div>
+    <div id="lineConclusion" class="conclusion"></div>
+  </div>
+
+  <!-- TOP POSTS -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+      <div class="section-label" style="margin:0;">Top posts del período</div>
+      <div class="filter-row" style="margin:0;">
+        <button class="filter-btn active" onclick="switchSort('likes',this)">❤ Likes</button>
+        <button class="filter-btn" onclick="switchSort('comments',this)">💬 Coment.</button>
+        <button class="filter-btn" onclick="switchSort('saves',this)">🔖 Guard.</button>
+        <button class="filter-btn" onclick="switchSort('shares',this)">↗ Comp.</button>
+        <button class="filter-btn" onclick="switchSort('views',this)">👁 Views</button>
+      </div>
+    </div>
+    <div id="postList"></div>
+  </div>
+
+  <!-- APERTURA REELS -->
+  <div class="card">
+    <div class="section-label" style="margin-bottom:8px;">Análisis de apertura — solo reels propios</div>
+    <div class="ugc-note">UGC excluido para no distorsionar promedios.</div>
+    <table class="aper-table">
+      <thead><tr>
+        <th>Tipo de apertura</th><th>Reels</th><th>Views prom.</th><th>Likes prom.</th><th>Guard. prom.</th><th>Comp. prom.</th><th>ER%</th>
+      </tr></thead>
+      <tbody id="aperturaBody"></tbody>
+    </table>
+    <div id="aperturaConclusion" class="conclusion"></div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  Heyas Zapatos · Dashboard Instagram · Actualizado manualmente con datos de Apify
+</footer>
+
+<script>
+const FOLLOWERS=440217;
+const posts=[
+  {caption:"Las YAKI están hechas para destacar…",likes:50,comments:0,saves:5,shares:4,views:5020,date:"2026-04-13",tipo:"Carrusel Campaña",apertura:"",ugc:false},
+  {caption:"1 bota, 3 looks: hoy botas CHAVELA 🤎",likes:79,comments:4,saves:9,shares:8,views:15000,date:"2026-04-12",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Tu día, tus reglas… y un par para cada momento",likes:36,comments:1,saves:4,shares:3,views:6748,date:"2026-04-11",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Si este invierno tuvieras que elegir UN solo par…",likes:33,comments:0,saves:5,shares:3,views:5022,date:"2026-04-10",tipo:"Reel",apertura:"Gancho visual",ugc:false},
+  {caption:"Hay botas… y después están las CHANDRA ✨",likes:59,comments:4,saves:3,shares:6,views:7115,date:"2026-04-09",tipo:"Carrusel Campaña",apertura:"",ugc:false},
+  {caption:"POV: este otoño gira alrededor de unas buenas botas chocolate",likes:142,comments:3,saves:19,shares:8,views:8879,date:"2026-04-08",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"¿Tenés un local o vendés calzado? Esto es para vos",likes:59,comments:4,saves:5,shares:3,views:8634,date:"2026-04-07",tipo:"Reel",apertura:"Gancho visual",ugc:false},
+  {caption:"Dos botas, un color, un estilo: Yuna y Jacynta 🤎",likes:72,comments:9,saves:11,shares:3,views:10600,date:"2026-04-06",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Detrás de cada par hay proceso, manos y tiempo",likes:78,comments:0,saves:7,shares:7,views:10600,date:"2026-04-05",tipo:"Reel",apertura:"Datos de valor",ugc:false},
+  {caption:"Las texanas Chandler combinan gamuza negra con strass",likes:79,comments:0,saves:10,shares:10,views:21500,date:"2026-04-04",tipo:"Carrusel Campaña",apertura:"",ugc:false},
+  {caption:"Si ya sos nuestra clienta, estas lista para las nuevas zapas",likes:86,comments:5,saves:7,shares:1,views:8756,date:"2026-04-03",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Nuevo ingreso: texanas Chavela 👢🤎",likes:207,comments:7,saves:19,shares:12,views:19700,date:"2026-04-02",tipo:"Carrusel Campaña",apertura:"",ugc:false},
+  {caption:"¿Como combinar las bucaneras yaki? 3 opciones",likes:64,comments:3,saves:5,shares:5,views:11000,date:"2026-04-01",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Si hay un calzado que define este otoño, son los zuecos Lary",likes:86,comments:11,saves:14,shares:17,views:6312,date:"2026-03-31",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Un look simple, unas Kodel, la campera amisa y listo…",likes:49,comments:3,saves:5,shares:7,views:11000,date:"2026-03-30",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Desde la materia prima hasta el producto final",likes:119,comments:7,saves:10,shares:10,views:18700,date:"2026-03-29",tipo:"Reel",apertura:"Datos de valor",ugc:false},
+  {caption:'"Los borcegos son incómodos"… dijo nadie nunca',likes:110,comments:5,saves:21,shares:10,views:10200,date:"2026-03-28",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Las botas Yukari son ese par que te resuelve el look",likes:33,comments:3,saves:3,shares:3,views:7219,date:"2026-03-27",tipo:"Carrusel Campaña",apertura:"",ugc:false},
+  {caption:"a que no tenías este dato",likes:1973,comments:11,saves:95,shares:96,views:45400,date:"2026-03-26",tipo:"Reel",apertura:"UGC",ugc:true},
+  {caption:"Las que ya tienen unas texanas Heyas entienden… 👢😌",likes:101,comments:7,saves:7,shares:11,views:9452,date:"2026-03-25",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Así nacen nuestros borcegos: entre cuero y herramientas",likes:123,comments:4,saves:12,shares:10,views:15900,date:"2026-03-24",tipo:"Reel",apertura:"Gancho visual",ugc:false},
+  {caption:"Si tus zapatillas no dicen nada, es momento de cambiarlas…",likes:145,comments:9,saves:16,shares:13,views:13700,date:"2026-03-23",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Un mismo par, tres formas de usarlo: botas Yukari",likes:74,comments:7,saves:13,shares:8,views:16400,date:"2026-03-22",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Cada par tiene su proceso, su tiempo y su detalle",likes:122,comments:0,saves:9,shares:8,views:15700,date:"2026-03-21",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Cuero + gamuza en un mismo par, texanas Kofra",likes:62,comments:0,saves:5,shares:4,views:10100,date:"2026-03-20",tipo:"Carrusel Campaña",apertura:"",ugc:false},
+  {caption:"Este otoño tiene protagonistas claras 👢🍂",likes:98,comments:2,saves:15,shares:9,views:10200,date:"2026-03-19",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Borcegos, zapatillas y texanas 🥾👢",likes:89,comments:1,saves:17,shares:16,views:18700,date:"2026-03-18",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Lo guardaste en Pinterest… ahora lo encontrás en Heyas",likes:70,comments:2,saves:8,shares:4,views:11700,date:"2026-03-17",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Cuero, bordados y hebillas que le suman carácter",likes:72,comments:2,saves:8,shares:3,views:11600,date:"2026-03-16",tipo:"Carrusel Campaña",apertura:"",ugc:false},
+  {caption:"LollaAr 3/3 🤎⚡️",likes:0,comments:1,saves:3,shares:1,views:14400,date:"2026-03-15",tipo:"Carrusel Lifestyle",apertura:"UGC",ugc:true},
+  {caption:"lollapalooza día dos con los borcegos de @heyaszapatos",likes:364,comments:13,saves:32,shares:9,views:32900,date:"2026-03-15",tipo:"Carrusel Lifestyle",apertura:"UGC",ugc:true},
+  {caption:"POV: estás eligiendo tus favoritos del invierno 🚀",likes:33,comments:0,saves:2,shares:1,views:8364,date:"2026-03-14",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Borcegos Yanis. Cuero, suela robusta y equilibrio perfecto",likes:84,comments:2,saves:7,shares:2,views:13000,date:"2026-03-13",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Alerta contenido lollapalooza de la mano de @heyaszapatos",likes:0,comments:25,saves:11,shares:5,views:14300,date:"2026-03-11",tipo:"Reel",apertura:"UGC",ugc:true},
+  {caption:"Si sos clienta nuestra, borcegos Samy son un clásico",likes:74,comments:4,saves:24,shares:26,views:16700,date:"2026-03-11",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Las texanas que no pasan desapercibidas 👢 Karla",likes:37,comments:0,saves:3,shares:1,views:8226,date:"2026-03-10",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Texturas que marcan la temporada 🤎🐍🐊",likes:111,comments:2,saves:7,shares:7,views:12600,date:"2026-03-09",tipo:"Carrusel Campaña",apertura:"",ugc:false},
+  {caption:"Las zapatillas que van a dominar tu invierno 💘",likes:52,comments:0,saves:3,shares:2,views:15100,date:"2026-03-08",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Las botas que levantan cualquier look de invierno 🤎",likes:140,comments:6,saves:13,shares:3,views:24200,date:"2026-03-07",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:'"HEYAS quiere enviarte 4 fotos" — wishlist ❄️👢',likes:99,comments:8,saves:5,shares:9,views:14400,date:"2026-03-06",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Este invierno hay una regla: si tiene textura, suma puntos",likes:45,comments:0,saves:2,shares:5,views:7716,date:"2026-03-05",tipo:"Reel",apertura:"Datos de valor",ugc:false},
+  {caption:"El par perfecto sí existe 🤎",likes:122,comments:21,saves:14,shares:7,views:17200,date:"2026-03-03",tipo:"Reel",apertura:"Gancho visual",ugc:false},
+  {caption:"KAROLA en blanco 🤍",likes:96,comments:0,saves:5,shares:1,views:13300,date:"2026-03-02",tipo:"Carrusel Campaña",apertura:"",ugc:false},
+  {caption:"📞 Llamada entrante: INVIERNO 26",likes:27,comments:0,saves:3,shares:5,views:7846,date:"2026-03-01",tipo:"Reel",apertura:"Gancho con sonido",ugc:false},
+  {caption:"Plan de finde: mates y aire libre 🤎🌿",likes:56,comments:3,saves:5,shares:3,views:14400,date:"2026-02-28",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"Las texanas no son una moda pasajera, son un clásico",likes:207,comments:4,saves:38,shares:41,views:17400,date:"2026-02-27",tipo:"Reel",apertura:"Datos de valor",ugc:false},
+  {caption:"KASANDRA ya es parte del invierno 🤎",likes:81,comments:6,saves:2,shares:9,views:19500,date:"2026-02-26",tipo:"Carrusel Lifestyle",apertura:"",ugc:false},
+  {caption:"El invierno cambia las reglas 🤎 Nueva colección",likes:173,comments:3,saves:13,shares:11,views:15700,date:"2026-02-25",tipo:"Reel",apertura:"Producto directo",ugc:false},
+  {caption:"Cosas nuevas están llegando a nuestra puerta ✨",likes:85,comments:0,saves:9,shares:6,views:13600,date:"2026-02-24",tipo:"Reel",apertura:"Gancho visual",ugc:false},
+  {caption:"Faltan solo 48 horas para el lanzamiento 📦🥳",likes:80,comments:8,saves:4,shares:4,views:11300,date:"2026-02-23",tipo:"Reel",apertura:"Gancho visual",ugc:false},
+];
+
+const tipoColors={"Reel":"#7F77DD","Carrusel Campaña":"#1D9E75","Carrusel Lifestyle":"#EF9F27","UGC":"#378ADD"};
+const today=new Date('2026-04-13');
+const fmt=d=>d.toISOString().split('T')[0];
+const addDays=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r;};
+const avgArr=arr=>arr.length>0?arr.reduce((a,b)=>a+b,0)/arr.length:0;
+const sumArr=arr=>arr.reduce((a,b)=>a+b,0);
+function fmtNum(n){if(!n||n===0)return '—';return n>=1000?(n/1000).toFixed(1)+'k':Math.round(n).toString();}
+
+document.getElementById('dateTo').value=fmt(today);
+document.getElementById('dateFrom').value=fmt(addDays(today,-29));
+
+let diasC=null,postsC=null,lineC=null,tipoC=null,vaC=null;
+let currentSort='likes',currentFiltered=[],currentTipoMetric='likes';
+
+function setQuick(days,btn){
+  document.querySelectorAll('.quick-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dateFrom').value=days===999?'2026-02-23':fmt(addDays(today,-(days-1)));
+  document.getElementById('dateTo').value=fmt(today);
+  updateDashboard();
+}
+
+function filterPosts(from,to){
+  const f=new Date(from),t=new Date(to);t.setHours(23,59,59);
+  return posts.filter(p=>{const d=new Date(p.date);return d>=f&&d<=t&&p.likes>=0;});
+}
+
+function updateDashboard(){
+  const from=document.getElementById('dateFrom').value;
+  const to=document.getElementById('dateTo').value;
+  const days=Math.round((new Date(to)-new Date(from))/(1000*60*60*24))+1;
+  const label=`${from} → ${to} · ${days} días`;
+  document.getElementById('headerRange').textContent=label;
+  const filtered=filterPosts(from,to);
+  currentFiltered=filtered;
+  const own=filtered.filter(p=>!p.ugc);
+  const reelsOwn=own.filter(p=>p.tipo==='Reel');
+  const tL=sumArr(filtered.map(p=>p.likes));
+  const tC=sumArr(filtered.map(p=>p.comments));
+  const tS=sumArr(filtered.map(p=>p.saves));
+  const tSh=sumArr(filtered.map(p=>p.shares));
+  const tV=sumArr(reelsOwn.map(p=>p.views));
+  const oL=sumArr(own.map(p=>p.likes));
+  const oC=sumArr(own.map(p=>p.comments));
+  const oS=sumArr(own.map(p=>p.saves));
+  const oSh=sumArr(own.map(p=>p.shares));
+  const er=own.length>0?((oL+oC+oS+oSh)/own.length/FOLLOWERS*100).toFixed(2):0;
+  document.getElementById('m-likes').textContent=fmtNum(tL);
+  document.getElementById('m-likes-sub').textContent=`${days} días · incl. UGC`;
+  document.getElementById('m-comments').textContent=fmtNum(tC);
+  document.getElementById('m-comments-sub').textContent=`${days} días`;
+  document.getElementById('m-saves').textContent=fmtNum(tS);
+  document.getElementById('m-saves-sub').textContent=`${days} días`;
+  document.getElementById('m-shares').textContent=fmtNum(tSh);
+  document.getElementById('m-shares-sub').textContent=`${days} días`;
+  document.getElementById('m-views').textContent=fmtNum(tV);
+  document.getElementById('m-eng').textContent=er+'%';
+  buildTipoChart(filtered);
+  buildViewsAperturaChart(filtered);
+  buildDiasYPostsChart(own,filtered);
+  buildLineChart(filtered);
+  buildPostList(filtered,currentSort);
+  buildApertura(filtered);
+}
+
+function getTipoBuckets(filtered){
+  const b={};
+  filtered.forEach(p=>{
+    const k=p.ugc?'UGC':p.tipo;
+    if(!b[k])b[k]={likes:[],comments:[],saves:[],shares:[],views:[]};
+    b[k].likes.push(p.likes);b[k].comments.push(p.comments);
+    b[k].saves.push(p.saves);b[k].shares.push(p.shares);
+    if(p.views>0)b[k].views.push(p.views);
+  });
+  return b;
+}
+
+function buildTipoChart(filtered){
+  const b=getTipoBuckets(filtered);
+  const ownOrder=["Reel","Carrusel Campaña","Carrusel Lifestyle"];
+  const labels=[...ownOrder.filter(k=>b[k]),...(b['UGC']?['UGC']:[])];
+  const getData=metric=>labels.map(l=>{
+    if(metric==='likes')return Math.round(avgArr(b[l].likes));
+    if(metric==='saves')return Math.round(avgArr(b[l].saves));
+    if(metric==='shares')return Math.round(avgArr(b[l].shares));
+    if(metric==='views')return Math.round(avgArr(b[l].views||[]));
+    return Math.round(avgArr(b[l].likes)+avgArr(b[l].comments)+avgArr(b[l].saves)+avgArr(b[l].shares));
+  });
+  if(tipoC)tipoC.destroy();
+  tipoC=new Chart(document.getElementById('tipoChart'),{
+    type:'bar',
+    data:{labels,datasets:[{data:getData(currentTipoMetric),backgroundColor:labels.map(l=>tipoColors[l]||'#888780'),borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:12},color:'#888780'},grid:{display:false}},y:{ticks:{font:{size:11},color:'#888780'},grid:{color:'rgba(0,0,0,0.05)'}}}}
+  });
+  tipoC._getData=getData;
+  const ownLabels=labels.filter(l=>l!=='UGC');
+  if(ownLabels.length>0){
+    const bestLikes=ownLabels.reduce((a,c)=>avgArr(b[a]?.likes||[0])>=avgArr(b[c]?.likes||[0])?a:c);
+    const bestViews=ownLabels.reduce((a,c)=>avgArr(b[a]?.views||[0])>=avgArr(b[c]?.views||[0])?a:c);
+    document.getElementById('tipoConclusion').innerHTML=`Entre el contenido propio, <strong>${bestLikes}</strong> lidera en likes promedio. <strong>${bestViews}</strong> genera más views — usá el filtro "Views" para comparar.`;
+  }
+}
+
+function switchTipoMetric(metric,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>{if(b.onclick&&b.onclick.toString().includes('switchTipoMetric'))b.classList.remove('active');});
+  btn.classList.add('active');
+  currentTipoMetric=metric;
+  if(tipoC&&tipoC._getData){tipoC.data.datasets[0].data=tipoC._getData(metric);tipoC.update();}
+}
+
+function buildViewsAperturaChart(filtered){
+  const reels=filtered.filter(p=>p.tipo==='Reel'&&!p.ugc&&p.apertura&&p.apertura!=='');
+  const b={};
+  reels.forEach(p=>{if(!b[p.apertura])b[p.apertura]=[];b[p.apertura].push(p.views);});
+  const labels=Object.keys(b);
+  const data=labels.map(l=>Math.round(avgArr(b[l])));
+  const aColors={'Producto directo':'#7F77DD','Gancho visual':'#1D9E75','Datos de valor':'#EF9F27','Gancho con sonido':'#378ADD'};
+  if(vaC)vaC.destroy();
+  vaC=new Chart(document.getElementById('viewsAperturaChart'),{
+    type:'bar',
+    data:{labels,datasets:[{data,backgroundColor:labels.map(l=>aColors[l]||'#888780'),borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:12},color:'#888780'},grid:{display:false}},y:{ticks:{font:{size:11},color:'#888780',callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v},grid:{color:'rgba(0,0,0,0.05)'}}}}
+  });
+  if(labels.length>0){
+    const mi=data.indexOf(Math.max(...data));
+    document.getElementById('viewsAperturaConclusion').innerHTML=`<strong>"${labels[mi]}"</strong> es el tipo de apertura con más views promedio (${fmtNum(data[mi])} views). Priorizá ese formato para maximizar el alcance orgánico.`;
+  }
+}
+
+function buildDiasYPostsChart(own,filtered){
+  const dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const lb=Array.from({length:7},()=>[]);
+  own.forEach(p=>lb[new Date(p.date).getDay()].push(p.likes));
+  const lavg=lb.map(b=>b.length>0?Math.round(avgArr(b)):0);
+  const maxL=lavg.indexOf(Math.max(...lavg));
+  const counts=Array(7).fill(0);
+  filtered.forEach(p=>counts[new Date(p.date).getDay()]++);
+  const maxP=counts.indexOf(Math.max(...counts));
+  if(diasC)diasC.destroy();
+  diasC=new Chart(document.getElementById('diasChart'),{
+    type:'bar',
+    data:{labels:dias,datasets:[{data:lavg,backgroundColor:lavg.map((_,i)=>i===maxL?'#3C3489':'#AFA9EC'),borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11},color:'#888780'},grid:{display:false}},y:{ticks:{font:{size:10},color:'#888780'},grid:{color:'rgba(0,0,0,0.05)'}}}}
+  });
+  if(postsC)postsC.destroy();
+  postsC=new Chart(document.getElementById('postsChart'),{
+    type:'bar',
+    data:{labels:dias,datasets:[{data:counts,backgroundColor:counts.map((_,i)=>i===maxP?'#1D9E75':'#9FE1CB'),borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11},color:'#888780'},grid:{display:false}},y:{ticks:{font:{size:10},color:'#888780',stepSize:1},grid:{color:'rgba(0,0,0,0.05)'}}}}
+  });
+  document.getElementById('diasConclusion').innerHTML=`<strong>${dias[maxL]}</strong> es el día con más likes promedio en el contenido propio.`;
+  const coincide=maxL===maxP;
+  document.getElementById('postsConclusion').innerHTML=coincide
+    ?`<strong>¡Coincide!</strong> Publicás más los <strong>${dias[maxP]}</strong> y ese también es el día con mayor engagement.`
+    :`Publicás más los <strong>${dias[maxP]}</strong>, pero el mayor engagement es los <strong>${dias[maxL]}</strong>. Considerá mover más publicaciones a ese día.`;
+  document.getElementById('postsConclusion').className=coincide?'conclusion green':'conclusion amber';
+}
+
+function buildLineChart(filtered){
+  const sorted=[...filtered].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  if(lineC)lineC.destroy();
+  lineC=new Chart(document.getElementById('lineChart'),{
+    type:'line',
+    data:{
+      labels:sorted.map(p=>p.date.slice(5)),
+      datasets:[
+        {label:'Likes',data:sorted.map(p=>p.likes),borderColor:'#7F77DD',backgroundColor:'rgba(127,119,221,0.07)',borderWidth:2,pointRadius:2,fill:true,tension:0.3},
+        {label:'Comentarios',data:sorted.map(p=>p.comments),borderColor:'#1D9E75',borderWidth:2,pointRadius:2,fill:false,tension:0.3},
+        {label:'Guardados',data:sorted.map(p=>p.saves),borderColor:'#EF9F27',borderWidth:2,pointRadius:2,fill:false,tension:0.3}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},maxTicksLimit:10,color:'#888780'},grid:{display:false}},y:{ticks:{font:{size:10},color:'#888780'},grid:{color:'rgba(0,0,0,0.05)'}}}}
+  });
+  if(sorted.length>0){
+    const maxP=sorted.reduce((a,b)=>b.likes>a.likes?b:a);
+    const maxS=sorted.reduce((a,b)=>b.saves>a.saves?b:a);
+    document.getElementById('lineConclusion').innerHTML=`Pico de likes: <strong>${maxP.date}</strong> (${maxP.likes})${maxP.ugc?' — UGC':''}. Pico de guardados: <strong>${maxS.date}</strong> (${maxS.saves}).`;
+  }
+}
+
+function buildPostList(filtered,sort){
+  const sorted=[...filtered].sort((a,b)=>{
+    if(sort==='likes')return b.likes-a.likes;
+    if(sort==='comments')return b.comments-a.comments;
+    if(sort==='saves')return b.saves-a.saves;
+    if(sort==='shares')return b.shares-a.shares;
+    return b.views-a.views;
+  });
+  const cMap={"Reel":["#EEEDFE","#3C3489"],"Carrusel Campaña":["#E1F5EE","#085041"],"Carrusel Lifestyle":["#FAEEDA","#633806"],"UGC":["#E6F1FB","#0C447C"]};
+  document.getElementById('postList').innerHTML=sorted.slice(0,8).map(p=>{
+    const key=p.ugc?'UGC':p.tipo;
+    const c=cMap[key]||['#F1EFE8','#444441'];
+    return `<div class="post-row">
+      <span class="tag" style="background:${c[0]};color:${c[1]};">${p.ugc?'UGC':p.tipo}</span>
+      <div class="post-caption" title="${p.caption}">${p.caption.slice(0,50)}${p.caption.length>50?'...':''}</div>
+      <div class="post-stat">❤ ${p.likes}</div>
+      <div class="post-stat">🔖 ${p.saves}</div>
+      <div class="post-stat">↗ ${p.shares}</div>
+      <div class="post-stat">👁 ${fmtNum(p.views)}</div>
+      <div class="post-date">${p.date.slice(5)}</div>
+    </div>`;
+  }).join('');
+}
+
+function switchSort(sort,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>{if(b.onclick&&b.onclick.toString().includes('switchSort'))b.classList.remove('active');});
+  btn.classList.add('active');
+  currentSort=sort;
+  buildPostList(currentFiltered,sort);
+}
+
+function buildApertura(filtered){
+  const reels=filtered.filter(p=>p.tipo==='Reel'&&!p.ugc&&p.apertura&&p.apertura!=='');
+  const b={};
+  reels.forEach(p=>{
+    if(!b[p.apertura])b[p.apertura]={likes:[],saves:[],shares:[],comments:[],views:[]};
+    b[p.apertura].likes.push(p.likes);b[p.apertura].saves.push(p.saves);
+    b[p.apertura].shares.push(p.shares);b[p.apertura].comments.push(p.comments);
+    if(p.views>0)b[p.apertura].views.push(p.views);
+  });
+  const cMap={'Producto directo':['#EEEDFE','#3C3489'],'Gancho visual':['#E1F5EE','#085041'],'Datos de valor':['#FAEEDA','#633806'],'Gancho con sonido':['#E6F1FB','#0C447C']};
+  const rows=Object.entries(b).map(([tipo,data])=>({
+    tipo,posts:data.likes.length,
+    avgViews:Math.round(avgArr(data.views)),
+    avgLikes:Math.round(avgArr(data.likes)),
+    avgSaves:Math.round(avgArr(data.saves)),
+    avgShares:Math.round(avgArr(data.shares)),
+    er:((avgArr(data.likes)+avgArr(data.comments)+avgArr(data.saves)+avgArr(data.shares))/FOLLOWERS*100).toFixed(2)
+  })).sort((a,c)=>c.avgViews-a.avgViews);
+  document.getElementById('aperturaBody').innerHTML=rows.map(r=>{
+    const c=cMap[r.tipo]||['#F1EFE8','#444441'];
+    return `<tr>
+      <td><span class="tag" style="background:${c[0]};color:${c[1]};">${r.tipo}</span></td>
+      <td>${r.posts}</td><td><strong>${fmtNum(r.avgViews)}</strong></td>
+      <td>${r.avgLikes}</td><td>${r.avgSaves}</td><td>${r.avgShares}</td><td>${r.er}%</td>
+    </tr>`;
+  }).join('');
+  if(rows.length>0){
+    const bV=rows[0];
+    const bS=rows.reduce((a,c)=>c.avgSaves>a.avgSaves?c:a);
+    document.getElementById('aperturaConclusion').innerHTML=
+      `<strong>"${bV.tipo}"</strong> lidera en views promedio (${fmtNum(bV.avgViews)}). `+
+      (bS.tipo!==bV.tipo?`<strong>"${bS.tipo}"</strong> genera más guardados (${bS.avgSaves} prom.) — contenido que tu audiencia quiere volver a ver.`:'También genera más guardados — formato muy sólido en todos los frentes.');
+  }
+}
+
+updateDashboard();
+</script>
+</body>
+</html>
